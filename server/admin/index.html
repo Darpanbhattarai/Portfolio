@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Darpan Bhattarai</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080810; --bg-2: #0e0e1a; --bg-card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08); --accent: #7c5cfc; --accent-2: #a78bfa;
+      --accent-glow: rgba(124,92,252,0.2); --text: #e8e8f0;
+      --text-muted: rgba(232,232,240,0.55); --text-dim: rgba(232,232,240,0.3);
+      --danger: #ef4444; --success: #22c55e; --warn: #f59e0b;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+      min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+    /* ── LOGIN ── */
+    #loginScreen {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; background: radial-gradient(ellipse at 40% 40%, rgba(124,92,252,0.12), transparent 60%);
+    }
+    .login-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 3rem; width: 100%; max-width: 400px;
+      backdrop-filter: blur(20px);
+    }
+    .login-logo { font-size: 1rem; font-weight: 700; letter-spacing: .15em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: .75rem; }
+    .login-title { font-size: 1.8rem; font-weight: 600; margin-bottom: 2rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-size: .75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em; color: var(--text-dim); margin-bottom: .4rem; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 10px; padding: .8rem 1rem; font-size: .9rem; color: var(--text);
+      font-family: inherit; outline: none; transition: border-color .3s, box-shadow .3s;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,92,252,.15); }
+    .form-group textarea { resize: vertical; min-height: 120px; }
+    .form-group select option { background: #1a1a2e; }
+
+    .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.5rem;
+      border-radius: 10px; font-size: .875rem; font-weight: 600; border: none;
+      cursor: pointer; transition: all .2s; font-family: inherit; }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .btn-primary:hover { background: var(--accent-2); transform: translateY(-1px); }
+    .btn-danger  { background: rgba(239,68,68,.15); color: var(--danger); border: 1px solid rgba(239,68,68,.3); }
+    .btn-danger:hover  { background: rgba(239,68,68,.25); }
+    .btn-success { background: rgba(34,197,94,.15); color: var(--success); border: 1px solid rgba(34,197,94,.3); }
+    .btn-success:hover { background: rgba(34,197,94,.25); }
+    .btn-ghost   { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+    .btn-sm { padding: .4rem .9rem; font-size: .78rem; }
+    .btn-full { width: 100%; justify-content: center; }
+
+    .error-msg { color: var(--danger); font-size: .82rem; margin-top: .75rem; text-align: center; }
+    .success-msg { color: var(--success); font-size: .82rem; margin-top: .75rem; text-align: center; }
+
+    /* ── APP LAYOUT ── */
+    #app { display: none; height: 100vh; overflow: hidden; }
+    .layout { display: grid; grid-template-columns: 240px 1fr; height: 100vh; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--bg-2); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 2rem 1.2rem; overflow-y: auto;
+    }
+    .sidebar-logo { font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: .3rem; }
+    .sidebar-logo span { color: var(--accent); }
+    .sidebar-sub { font-size: .72rem; color: var(--text-dim); text-transform: uppercase;
+      letter-spacing: .1em; margin-bottom: 2rem; }
+    .sidebar-nav { list-style: none; flex: 1; }
+    .sidebar-nav li { margin-bottom: .3rem; }
+    .nav-item { display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem;
+      border-radius: 10px; font-size: .875rem; font-weight: 500; color: var(--text-muted);
+      cursor: pointer; transition: all .2s; border: none; background: none;
+      width: 100%; font-family: inherit; text-align: left; }
+    .nav-item:hover { background: rgba(124,92,252,.08); color: var(--text); }
+    .nav-item.active { background: rgba(124,92,252,.15); color: var(--accent-2); }
+    .nav-item .icon { width: 18px; height: 18px; flex-shrink: 0; }
+    .sidebar-footer { padding-top: 1rem; border-top: 1px solid var(--border); }
+    .sidebar-user { font-size: .8rem; color: var(--text-dim); margin-bottom: .75rem; }
+    .sidebar-user strong { color: var(--text-muted); display: block; margin-bottom: .1rem; }
+    .visit-btn { display: flex; align-items: center; gap: .5rem; font-size: .78rem;
+      color: var(--text-dim); text-decoration: none; padding: .5rem 0; }
+    .visit-btn:hover { color: var(--accent-2); }
+
+    /* ── MAIN CONTENT ── */
+    .main { overflow-y: auto; display: flex; flex-direction: column; }
+    .main-header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(8,8,16,.9); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem; display: flex; align-items: center; justify-content: space-between;
+    }
+    .main-header h1 { font-size: 1.1rem; font-weight: 600; }
+    .main-body { padding: 2rem; flex: 1; }
+
+    /* ── STATS ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.25rem 1.5rem;
+    }
+    .stat-label { font-size: .72rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--text-dim); margin-bottom: .4rem; }
+    .stat-value { font-size: 2rem; font-weight: 700; color: var(--white, #fff); }
+    .stat-value.accent { color: var(--accent-2); }
+    .stat-value.warn   { color: var(--warn); }
+    .stat-value.success{ color: var(--success); }
+
+    /* ── TABLE ── */
+    .table-wrap { background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { padding: .9rem 1.2rem; text-align: left; font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim);
+      background: rgba(255,255,255,.02); border-bottom: 1px solid var(--border); }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,.02); }
+    tbody td { padding: .9rem 1.2rem; font-size: .875rem; color: var(--text-muted);
+      vertical-align: middle; }
+    tbody td strong { color: var(--text); }
+    .badge { display: inline-block; padding: .2rem .65rem; border-radius: 100px;
+      font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+    .badge-accent { background: rgba(124,92,252,.12); color: var(--accent-2); border: 1px solid rgba(124,92,252,.25); }
+    .badge-success{ background: rgba(34,197,94,.1); color: var(--success); border: 1px solid rgba(34,197,94,.25); }
+    .badge-warn  { background: rgba(245,158,11,.1); color: var(--warn); border: 1px solid rgba(245,158,11,.25); }
+    .badge-danger { background: rgba(239,68,68,.1); color: var(--danger); border: 1px solid rgba(239,68,68,.25); }
+    .actions { display: flex; gap: .5rem; }
+
+    /* ── SECTION HEADER ── */
+    .section-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .section-top h2 { font-size: 1.15rem; font-weight: 600; }
+
+    /* ── FORM PANEL ── */
+    .form-panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.75rem; margin-bottom: 1.5rem; display: none;
+    }
+    .form-panel.open { display: block; }
+    .form-panel h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; color: var(--text); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-actions { display: flex; gap: .75rem; margin-top: 1.25rem; }
+
+    /* ── GALLERY UPLOAD ── */
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: 14px; padding: 2.5rem 2rem;
+      text-align: center; cursor: pointer; transition: all .3s; margin-bottom: 1.5rem;
+    }
+    .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: rgba(124,92,252,.05); }
+    .upload-zone input { display: none; }
+    .upload-icon { font-size: 2rem; margin-bottom: .5rem; }
+    .upload-text { color: var(--text-muted); font-size: .9rem; }
+    .upload-text strong { color: var(--accent-2); }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+    .gallery-thumb {
+      position: relative; background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; aspect-ratio: 1;
+    }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-thumb-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,.6);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: .5rem; opacity: 0; transition: opacity .2s;
+    }
+    .gallery-thumb:hover .gallery-thumb-overlay { opacity: 1; }
+    .gallery-thumb-label { font-size: .7rem; color: rgba(255,255,255,.7); text-align: center; padding: 0 .5rem; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+      padding: .9rem 1.4rem; border-radius: 12px; font-size: .875rem; font-weight: 500;
+      display: none; box-shadow: 0 8px 30px rgba(0,0,0,.4);
+      animation: slideUp .3s ease;
+    }
+    #toast.show { display: block; }
+    #toast.ok  { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.3); color: var(--success); }
+    #toast.err { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.3); color: var(--danger); }
+    @keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* ── EMPTY STATE ── */
+    .empty { text-align: center; padding: 3rem; color: var(--text-dim); font-size: .9rem; }
+    .empty svg { width: 40px; height: 40px; margin: 0 auto 1rem; display: block; opacity: .3; }
+
+    /* ── CHECKBOX ── */
+    .check-row { display: flex; align-items: center; gap: .6rem; }
+    .check-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); }
+    .check-row label { font-size: .875rem; color: var(--text-muted); }
+
+    /* ── COMMENT CARD ── */
+    .comment-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: .75rem;
+    }
+    .comment-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+    .comment-name { font-weight: 600; font-size: .9rem; }
+    .comment-post { font-size: .75rem; color: var(--text-dim); margin-bottom: .3rem; }
+    .comment-body { font-size: .875rem; color: var(--text-muted); line-height: 1.6; }
+    .comment-date { font-size: .72rem; color: var(--text-dim); }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN SCREEN ── -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">DB.</div>
+    <div class="login-title">Admin Dashboard</div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="darpan" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" />
+    </div>
+    <button class="btn btn-primary btn-full" id="loginBtn" onclick="doLogin()">Sign In</button>
+    <div id="loginError" class="error-msg" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ── ADMIN APP ── -->
+<div id="app">
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">DB<span>.</span></div>
+      <div class="sidebar-sub">Admin Panel</div>
+      <ul class="sidebar-nav">
+        <li><button class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</button></li>
+        <li><button class="nav-item" onclick="showPage('blog')" id="nav-blog">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>Blog Posts</button></li>
+        <li><button class="nav-item" onclick="showPage('projects')" id="nav-projects">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Projects</button></li>
+        <li><button class="nav-item" onclick="showPage('gallery')" id="nav-gallery">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Gallery</button></li>
+        <li><button class="nav-item" onclick="showPage('research')" id="nav-research">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Research</button></li>
+        <li><button class="nav-item" onclick="showPage('comments')" id="nav-comments">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comments <span id="pendingBadge" style="display:none;background:var(--warn);color:#000;border-radius:100px;padding:.1rem .5rem;font-size:.65rem;font-weight:700;margin-left:.3rem"></span></button></li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="sidebar-user"><strong>Darpan Bhattarai</strong>Administrator</div>
+        <a href="/" target="_blank" class="visit-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          View Live Site
+        </a>
+        <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:.5rem" onclick="doLogout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page">
+        <div class="main-header"><h1>Dashboard</h1></div>
+        <div class="main-body">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Blog Posts</div><div class="stat-value accent" id="statPosts">—</div></div>
+            <div class="stat-card"><div class="stat-label">Projects</div><div class="stat-value accent" id="statProjects">—</div></div>
+            <div class="stat-card"><div class="stat-label">Gallery Photos</div><div class="stat-value accent" id="statGallery">—</div></div>
+            <div class="stat-card"><div class="stat-label">Research Papers</div><div class="stat-value accent" id="statResearch">—</div></div>
+            <div class="stat-card"><div class="stat-label">Pending Comments</div><div class="stat-value warn" id="statPending">—</div></div>
+            <div class="stat-card"><div class="stat-label">Approved Comments</div><div class="stat-value success" id="statApproved">—</div></div>
+          </div>
+          <p style="color:var(--text-dim);font-size:.85rem;line-height:1.7">
+            Welcome back, Darpan. Use the sidebar to manage your portfolio content.
+            Changes go live on your site instantly.
+          </p>
+        </div>
+      </div>
+
+      <!-- BLOG -->
+      <div id="page-blog" class="page" style="display:none">
+        <div class="main-header">
+          <h1>Blog Posts</h1>
+          <button class="btn btn-primary btn-sm" onclick="toggleForm('blogForm')">+ New Post</button>
+        </div>
+        <div class="main-body">
+          <div class="form-panel" id="blogForm">
+            <h3 id="blogFormTitle">New Blog Post</h3>
+            <input type="hidden" id="blogId" />
+            <div class="form-group"><label>Title *</label><input type="text" id="bTitle" placeholder="My awesome post..." /></div>
+            <div class="form-row">
+              <div class="form-group"><label>Tag</label><input type="text" id="bTag" placeholder="Dev, AI, Design..." /></div>
+              <div class="form-group"><label>Date</label><input type="text" id="bDate" placeholder="1 Apr 2026" /></div>
+            </div>
+            <div class="form-group"><label>Excerpt (summary shown on homepage)</label><textarea id="bExcerpt" rows="2" placeholder="A short description of your post..."></textarea></div>
+            <div class="form-group"><label>Full Content (HTML supported)</label><textarea id="bContent" rows="8" placeholder="Write your full blog post here... HTML is supported."></textarea></div>
+            <div class="check-row form-group"><input type="checkbox" id="bPublished" checked /><label for="bPublished">Published (visible on site)</label></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="savePost()">Save Post</button>
+              <button class="btn btn-ghost" onclick="cancelForm('blogForm')">Cancel</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Title</th><th>Tag</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="blogTable"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div id="page-projects" class="page" style="display:none">
+        <div class="main-header">
+          <h1>Projects</h1>
+          <button class="btn btn-primary btn-sm" onclick="toggleForm('projectForm')">+ New Project</button>
+        </div>
+        <div class="main-body">
+          <div class="form-panel" id="projectForm">
+            <h3 id="projectFormTitle">New Project</h3>
+            <input type="hidden" id="projectId" />
+            <div class="form-group"><label>Title *</label><input type="text" id="pTitle" placeholder="My Project" /></div>
+            <div class="form-row">
+              <div class="form-group"><label>Tag</label><input type="text" id="pTag" placeholder="Web App, Mobile, Research..." /></div>
+              <div class="form-group"><label>Link URL</label><input type="text" id="pLink" placeholder="https://github.com/..." /></div>
+            </div>
+            <div class="form-group"><label>Description</label><textarea id="pDesc" rows="3" placeholder="What does this project do?"></textarea></div>
+            <div class="form-group"><label>Tech Stack (comma-separated)</label><input type="text" id="pTech" placeholder="React, Node.js, Python..." /></div>
+            <div class="check-row form-group"><input type="checkbox" id="pFeatured" /><label for="pFeatured">Featured (shown first)</label></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="saveProject()">Save Project</button>
+              <button class="btn btn-ghost" onclick="cancelForm('projectForm')">Cancel</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Title</th><th>Tag</th><th>Tech</th><th>Featured</th><th>Actions</th></tr></thead>
+            <tbody id="projectTable"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- GALLERY -->
+      <div id="page-gallery" class="page" style="display:none">
+        <div class="main-header"><h1>Gallery</h1></div>
+        <div class="main-body">
+          <div class="upload-zone" id="uploadZone" onclick="document.getElementById('photoInput').click()">
+            <input type="file" id="photoInput" multiple accept="image/*" onchange="uploadPhotos(this.files)" />
+            <div class="upload-icon">📷</div>
+            <div class="upload-text">Click or <strong>drag & drop</strong> photos here<br/>
+            <small style="color:var(--text-dim)">JPG, PNG, WebP · Max 10MB each</small></div>
+          </div>
+          <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+      </div>
+
+      <!-- RESEARCH -->
+      <div id="page-research" class="page" style="display:none">
+        <div class="main-header">
+          <h1>Research</h1>
+          <button class="btn btn-primary btn-sm" onclick="toggleForm('researchForm')">+ New Paper</button>
+        </div>
+        <div class="main-body">
+          <div class="form-panel" id="researchForm">
+            <h3 id="researchFormTitle">New Research</h3>
+            <input type="hidden" id="researchId" />
+            <div class="form-group"><label>Title *</label><input type="text" id="rTitle" placeholder="Paper title..." /></div>
+            <div class="form-row">
+              <div class="form-group"><label>Type</label>
+                <select id="rType">
+                  <option>Journal Article</option><option>Case Study</option>
+                  <option>White Paper</option><option>Conference Paper</option><option>Thesis</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Year</label><input type="text" id="rYear" placeholder="2026" /></div>
+            </div>
+            <div class="form-group"><label>Abstract</label><textarea id="rAbstract" rows="4" placeholder="Brief summary of the research..."></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Tags (comma-separated)</label><input type="text" id="rTags" placeholder="AI, Machine Learning, NLP..." /></div>
+              <div class="form-group"><label>Link / DOI URL</label><input type="text" id="rLink" placeholder="https://..." /></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="saveResearch()">Save Research</button>
+              <button class="btn btn-ghost" onclick="cancelForm('researchForm')">Cancel</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Title</th><th>Type</th><th>Year</th><th>Actions</th></tr></thead>
+            <tbody id="researchTable"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- COMMENTS -->
+      <div id="page-comments" class="page" style="display:none">
+        <div class="main-header"><h1>Comments</h1></div>
+        <div class="main-body">
+          <div id="commentsContainer"><p class="empty">Loading...</p></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ── UTILS ────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+
+function showToast(msg, type = 'ok') {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 3000);
+}
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  return r.json();
+}
+
+function fmtDate(str) {
+  return new Date(str).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// ── AUTH ─────────────────────────────────────────────────────
+async function init() {
+  const r = await fetch('/admin/check').then(r => r.json());
+  if (r.admin) { $('loginScreen').style.display = 'none'; $('app').style.display = 'block'; loadDashboard(); }
+}
+
+async function doLogin() {
+  const btn = $('loginBtn');
+  btn.textContent = 'Signing in…'; btn.disabled = true;
+  const r = await api('/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ username: $('loginUser').value, password: $('loginPass').value })
+  });
+  if (r.success) {
+    $('loginScreen').style.display = 'none';
+    $('app').style.display = 'block';
+    loadDashboard();
+  } else {
+    $('loginError').style.display = 'block';
+    $('loginError').textContent = r.error || 'Invalid credentials';
+    btn.textContent = 'Sign In'; btn.disabled = false;
+  }
+}
+
+async function doLogout() {
+  await api('/admin/logout', { method: 'POST' });
+  location.reload();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && $('loginScreen').style.display !== 'none') doLogin();
+});
+
+// ── NAVIGATION ───────────────────────────────────────────────
+let currentPage = 'dashboard';
+const loaders = { blog: loadBlog, projects: loadProjects, gallery: loadGallery, research: loadResearch, comments: loadComments };
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  $('page-' + name).style.display = 'block';
+  $('nav-' + name).classList.add('active');
+  currentPage = name;
+  if (loaders[name]) loaders[name]();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────
+async function loadDashboard() {
+  const s = await api('/admin/api/stats');
+  $('statPosts').textContent   = s.posts;
+  $('statProjects').textContent= s.projects;
+  $('statGallery').textContent = s.gallery;
+  $('statResearch').textContent= s.research;
+  $('statPending').textContent = s.pending;
+  $('statApproved').textContent= s.approved;
+  if (s.pending > 0) {
+    $('pendingBadge').textContent = s.pending;
+    $('pendingBadge').style.display = '';
+  }
+}
+
+// ── FORM HELPERS ─────────────────────────────────────────────
+function toggleForm(id) {
+  const p = $(id);
+  p.classList.toggle('open');
+  if (!p.classList.contains('open')) clearForm(id);
+}
+function cancelForm(id) { $(id).classList.remove('open'); clearForm(id); }
+
+function clearForm(id) {
+  if (id === 'blogForm') {
+    $('blogId').value=''; $('bTitle').value=''; $('bTag').value='';
+    $('bDate').value=''; $('bExcerpt').value=''; $('bContent').value='';
+    $('bPublished').checked=true; $('blogFormTitle').textContent='New Blog Post';
+  }
+  if (id === 'projectForm') {
+    $('projectId').value=''; $('pTitle').value=''; $('pTag').value='';
+    $('pLink').value=''; $('pDesc').value=''; $('pTech').value=''; $('pFeatured').checked=false;
+    $('projectFormTitle').textContent='New Project';
+  }
+  if (id === 'researchForm') {
+    $('researchId').value=''; $('rTitle').value=''; $('rType').value='Journal Article';
+    $('rYear').value=''; $('rAbstract').value=''; $('rTags').value=''; $('rLink').value='';
+    $('researchFormTitle').textContent='New Research';
+  }
+}
+
+// ── BLOG ─────────────────────────────────────────────────────
+async function loadBlog() {
+  const posts = await api('/admin/api/posts');
+  const tbody = $('blogTable');
+  if (!posts.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">No posts yet. Create your first one!</td></tr>'; return; }
+  tbody.innerHTML = posts.map(p => `
+    <tr>
+      <td><strong>${p.title}</strong></td>
+      <td><span class="badge badge-accent">${p.tag}</span></td>
+      <td>${p.date || '—'}</td>
+      <td><span class="badge ${p.published ? 'badge-success' : 'badge-warn'}">${p.published ? 'Published' : 'Draft'}</span></td>
+      <td><div class="actions">
+        <a href="/blog?id=${p.id}" target="_blank" class="btn btn-ghost btn-sm">View</a>
+        <button class="btn btn-ghost btn-sm" onclick="editPost(${p.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deletePost(${p.id})">Delete</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+async function savePost() {
+  const id = $('blogId').value;
+  const data = {
+    title: $('bTitle').value, tag: $('bTag').value, date: $('bDate').value,
+    excerpt: $('bExcerpt').value, content: $('bContent').value,
+    published: $('bPublished').checked
+  };
+  if (!data.title) { showToast('Title is required', 'err'); return; }
+  const url    = id ? `/admin/api/posts/${id}` : '/admin/api/posts';
+  const method = id ? 'PUT' : 'POST';
+  const r = await api(url, { method, body: JSON.stringify(data) });
+  if (r.success) { showToast(id ? 'Post updated!' : 'Post created!'); cancelForm('blogForm'); loadBlog(); }
+  else showToast(r.error || 'Error', 'err');
+}
+
+async function editPost(id) {
+  const post = await api(`/api/posts/${id}`).catch(() => api(`/admin/api/posts`).then(ps => ps.find(p => p.id == id)));
+  // Fetch from admin endpoint which returns all posts
+  const posts = await api('/admin/api/posts');
+  const p = posts.find(x => x.id == id);
+  if (!p) return;
+  $('blogId').value = p.id; $('bTitle').value = p.title; $('bTag').value = p.tag;
+  $('bDate').value = p.date; $('bExcerpt').value = p.excerpt; $('bContent').value = p.content;
+  $('bPublished').checked = !!p.published; $('blogFormTitle').textContent = 'Edit Post';
+  $('blogForm').classList.add('open');
+  $('blogForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function deletePost(id) {
+  if (!confirm('Delete this post and all its comments?')) return;
+  const r = await api(`/admin/api/posts/${id}`, { method: 'DELETE' });
+  if (r.success) { showToast('Post deleted'); loadBlog(); } else showToast('Error', 'err');
+}
+
+// ── PROJECTS ─────────────────────────────────────────────────
+async function loadProjects() {
+  const items = await api('/admin/api/projects');
+  const tbody = $('projectTable');
+  if (!items.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">No projects yet.</td></tr>'; return; }
+  tbody.innerHTML = items.map(p => `
+    <tr>
+      <td><strong>${p.title}</strong></td>
+      <td><span class="badge badge-accent">${p.tag}</span></td>
+      <td style="font-size:.78rem;color:var(--text-dim)">${p.tech || '—'}</td>
+      <td>${p.featured ? '<span class="badge badge-success">Featured</span>' : '—'}</td>
+      <td><div class="actions">
+        <button class="btn btn-ghost btn-sm" onclick="editProject(${p.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProject(${p.id})">Delete</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+async function saveProject() {
+  const id = $('projectId').value;
+  const data = {
+    title: $('pTitle').value, tag: $('pTag').value, link: $('pLink').value,
+    description: $('pDesc').value, tech: $('pTech').value, featured: $('pFeatured').checked
+  };
+  if (!data.title) { showToast('Title required', 'err'); return; }
+  const r = await api(id ? `/admin/api/projects/${id}` : '/admin/api/projects',
+    { method: id ? 'PUT' : 'POST', body: JSON.stringify(data) });
+  if (r.success) { showToast('Saved!'); cancelForm('projectForm'); loadProjects(); }
+  else showToast(r.error || 'Error', 'err');
+}
+
+async function editProject(id) {
+  const items = await api('/admin/api/projects');
+  const p = items.find(x => x.id == id); if (!p) return;
+  $('projectId').value=p.id; $('pTitle').value=p.title; $('pTag').value=p.tag;
+  $('pLink').value=p.link; $('pDesc').value=p.description; $('pTech').value=p.tech;
+  $('pFeatured').checked=!!p.featured; $('projectFormTitle').textContent='Edit Project';
+  $('projectForm').classList.add('open');
+  $('projectForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function deleteProject(id) {
+  if (!confirm('Delete this project?')) return;
+  const r = await api(`/admin/api/projects/${id}`, { method: 'DELETE' });
+  if (r.success) { showToast('Deleted'); loadProjects(); } else showToast('Error', 'err');
+}
+
+// ── GALLERY ──────────────────────────────────────────────────
+async function loadGallery() {
+  const items = await api('/admin/api/gallery');
+  const grid = $('galleryGrid');
+  if (!items.length) { grid.innerHTML = '<p class="empty">No photos yet. Upload some above!</p>'; return; }
+  grid.innerHTML = items.map(g => `
+    <div class="gallery-thumb">
+      <img src="/uploads/${g.filename}" alt="${g.alt}" loading="lazy" />
+      <div class="gallery-thumb-overlay">
+        <div class="gallery-thumb-label">${g.alt || 'No alt text'}</div>
+        <div style="display:flex;gap:.4rem">
+          <select onchange="updateGallerySize(${g.id},this.value)" style="background:#1a1a2e;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:.2rem .4rem;font-size:.7rem">
+            <option value="normal" ${g.size==='normal'?'selected':''}>Normal</option>
+            <option value="tall"   ${g.size==='tall'  ?'selected':''}>Tall</option>
+            <option value="wide"   ${g.size==='wide'  ?'selected':''}>Wide</option>
+          </select>
+          <button class="btn btn-danger btn-sm" onclick="deletePhoto(${g.id})">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function uploadPhotos(files) {
+  for (const file of files) {
+    const fd = new FormData();
+    fd.append('photo', file);
+    fd.append('alt', '');
+    fd.append('size', 'normal');
+    const r = await fetch('/admin/api/upload', { method: 'POST', body: fd }).then(r => r.json());
+    if (!r.success) showToast('Upload failed: ' + (r.error || ''), 'err');
+  }
+  showToast(`${files.length} photo(s) uploaded!`);
+  loadGallery();
+}
+
+async function updateGallerySize(id, size) {
+  await api(`/admin/api/gallery/${id}`, { method: 'PUT', body: JSON.stringify({ size }) });
+  showToast('Updated');
+}
+
+async function deletePhoto(id) {
+  if (!confirm('Delete this photo?')) return;
+  const r = await api(`/admin/api/gallery/${id}`, { method: 'DELETE' });
+  if (r.success) { showToast('Deleted'); loadGallery(); } else showToast('Error', 'err');
+}
+
+// drag and drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag');
+  uploadPhotos(e.dataTransfer.files);
+});
+
+// ── RESEARCH ─────────────────────────────────────────────────
+async function loadResearch() {
+  const items = await api('/admin/api/research');
+  const tbody = $('researchTable');
+  if (!items.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty">No research yet.</td></tr>'; return; }
+  tbody.innerHTML = items.map(r => `
+    <tr>
+      <td><strong>${r.title}</strong></td>
+      <td><span class="badge badge-accent">${r.type}</span></td>
+      <td>${r.year}</td>
+      <td><div class="actions">
+        <button class="btn btn-ghost btn-sm" onclick="editResearch(${r.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteResearch(${r.id})">Delete</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+async function saveResearch() {
+  const id = $('researchId').value;
+  const data = {
+    title: $('rTitle').value, type: $('rType').value, year: $('rYear').value,
+    abstract: $('rAbstract').value, tags: $('rTags').value, link: $('rLink').value
+  };
+  if (!data.title) { showToast('Title required', 'err'); return; }
+  const r = await api(id ? `/admin/api/research/${id}` : '/admin/api/research',
+    { method: id ? 'PUT' : 'POST', body: JSON.stringify(data) });
+  if (r.success) { showToast('Saved!'); cancelForm('researchForm'); loadResearch(); }
+  else showToast(r.error || 'Error', 'err');
+}
+
+async function editResearch(id) {
+  const items = await api('/admin/api/research');
+  const p = items.find(x => x.id == id); if (!p) return;
+  $('researchId').value=p.id; $('rTitle').value=p.title; $('rType').value=p.type;
+  $('rYear').value=p.year; $('rAbstract').value=p.abstract; $('rTags').value=p.tags; $('rLink').value=p.link;
+  $('researchFormTitle').textContent='Edit Research';
+  $('researchForm').classList.add('open');
+  $('researchForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function deleteResearch(id) {
+  if (!confirm('Delete?')) return;
+  const r = await api(`/admin/api/research/${id}`, { method: 'DELETE' });
+  if (r.success) { showToast('Deleted'); loadResearch(); } else showToast('Error', 'err');
+}
+
+// ── COMMENTS ─────────────────────────────────────────────────
+async function loadComments() {
+  const items = await api('/admin/api/comments');
+  const container = $('commentsContainer');
+  if (!items.length) { container.innerHTML = '<p class="empty">No comments yet.</p>'; return; }
+  container.innerHTML = items.map(c => `
+    <div class="comment-card">
+      <div class="comment-header">
+        <div>
+          <span class="comment-name">${c.name}</span>
+          <div class="comment-post">on: <em>${c.post_title || 'Unknown Post'}</em></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <span class="badge ${c.approved ? 'badge-success' : 'badge-warn'}">${c.approved ? 'Approved' : 'Pending'}</span>
+          <span class="comment-date">${fmtDate(c.created_at)}</span>
+        </div>
+      </div>
+      <div class="comment-body">${c.message}</div>
+      <div style="display:flex;gap:.5rem;margin-top:.75rem">
+        ${!c.approved ? `<button class="btn btn-success btn-sm" onclick="approveComment(${c.id})">✓ Approve</button>` : ''}
+        <button class="btn btn-danger btn-sm" onclick="deleteComment(${c.id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+async function approveComment(id) {
+  const r = await api(`/admin/api/comments/${id}/approve`, { method: 'PUT' });
+  if (r.success) { showToast('Comment approved!'); loadComments(); loadDashboard(); }
+}
+
+async function deleteComment(id) {
+  if (!confirm('Delete this comment?')) return;
+  const r = await api(`/admin/api/comments/${id}`, { method: 'DELETE' });
+  if (r.success) { showToast('Deleted'); loadComments(); loadDashboard(); }
+}
+
+// ── BOOT ──────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

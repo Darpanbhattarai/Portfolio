@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog — Darpan Bhattarai</title>
+  <meta name="description" content="Blog post by Darpan Bhattarai" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080810; --bg-2: #0e0e1a; --bg-card: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.07); --accent: #7c5cfc; --accent-2: #a78bfa;
+      --accent-glow: rgba(124,92,252,0.25); --text: #e8e8f0;
+      --text-muted: rgba(232,232,240,0.55); --text-dim: rgba(232,232,240,0.3);
+      --font-sans: 'Inter', sans-serif; --font-serif: 'DM Serif Display', Georgia, serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--text);
+      -webkit-font-smoothing: antialiased; }
+
+    /* NAV */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem clamp(1.5rem,5vw,3rem);
+      background: rgba(8,8,16,.85); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: var(--font-serif); font-size: 1.3rem; color: #fff; text-decoration: none; }
+    .nav-logo span { color: var(--accent); }
+    .nav-back { font-size: .82rem; font-weight: 600; color: var(--text-muted);
+      text-decoration: none; display: flex; align-items: center; gap: .4rem;
+      transition: color .3s; }
+    .nav-back:hover { color: var(--accent-2); }
+
+    /* LAYOUT */
+    .page { max-width: 740px; margin: 0 auto; padding: 7rem clamp(1.5rem,5vw,2rem) 5rem; }
+
+    /* POST META */
+    .post-tag { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; padding: .25rem .75rem; border-radius: 100px;
+      background: rgba(124,92,252,.1); border: 1px solid rgba(124,92,252,.3); color: var(--accent-2);
+      margin-bottom: 1.5rem; }
+    .post-title { font-family: var(--font-serif); font-size: clamp(2rem,5vw,3rem);
+      font-weight: 400; line-height: 1.2; color: #fff; margin-bottom: 1rem; }
+    .post-meta { display: flex; align-items: center; gap: 1.5rem; font-size: .82rem;
+      color: var(--text-dim); margin-bottom: 2.5rem; padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border); }
+    .post-author { display: flex; align-items: center; gap: .5rem; }
+    .author-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--accent);
+      display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; color: #fff; }
+
+    /* POST CONTENT */
+    .post-content { font-size: 1.05rem; line-height: 1.85; color: var(--text-muted); }
+    .post-content h2 { font-family: var(--font-serif); font-size: 1.7rem; color: #fff;
+      margin: 2rem 0 .75rem; font-weight: 400; }
+    .post-content h3 { font-family: var(--font-serif); font-size: 1.3rem; color: #fff;
+      margin: 1.5rem 0 .5rem; font-weight: 400; }
+    .post-content p { margin-bottom: 1.25rem; }
+    .post-content a { color: var(--accent-2); text-decoration: underline; }
+    .post-content a:hover { color: #fff; }
+    .post-content ul, .post-content ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+    .post-content li { margin-bottom: .4rem; }
+    .post-content blockquote { border-left: 3px solid var(--accent); padding: .75rem 1.25rem;
+      background: rgba(124,92,252,.06); border-radius: 0 10px 10px 0; margin: 1.5rem 0;
+      color: var(--text-muted); font-style: italic; }
+    .post-content code { background: rgba(124,92,252,.1); border: 1px solid rgba(124,92,252,.2);
+      padding: .15rem .4rem; border-radius: 5px; font-family: monospace; font-size: .9em; color: var(--accent-2); }
+    .post-content pre { background: rgba(0,0,0,.4); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.25rem; overflow-x: auto; margin: 1.5rem 0; }
+    .post-content pre code { background: none; border: none; padding: 0; }
+    .post-content img { max-width: 100%; border-radius: 12px; margin: 1.5rem 0; }
+    .post-content hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+    .post-empty { color: var(--text-dim); font-style: italic; }
+
+    /* LOADING SPINNER */
+    #loading { text-align: center; padding: 4rem; color: var(--text-dim); }
+    .spinner { width: 32px; height: 32px; border: 2px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite;
+      margin: 0 auto 1rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* NOT FOUND */
+    #notFound { display: none; text-align: center; padding: 4rem 2rem; }
+    #notFound h2 { font-family: var(--font-serif); font-size: 2rem; color: var(--text-dim); margin-bottom: 1rem; }
+
+    /* ── COMMENTS ── */
+    .comments-section { margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--border); }
+    .comments-title { font-family: var(--font-serif); font-size: 1.6rem; color: #fff;
+      margin-bottom: 2rem; font-weight: 400; }
+
+    /* comment cards */
+    .comment { padding: 1.25rem; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 1rem; }
+    .comment-header { display: flex; align-items: center; gap: .75rem; margin-bottom: .6rem; }
+    .comment-avatar { width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .comment-name  { font-weight: 600; font-size: .9rem; color: var(--text); }
+    .comment-date  { font-size: .72rem; color: var(--text-dim); margin-left: auto; }
+    .comment-body  { font-size: .9rem; color: var(--text-muted); line-height: 1.7; }
+    .no-comments   { color: var(--text-dim); font-size: .9rem; margin-bottom: 2rem; }
+
+    /* comment form */
+    .comment-form { background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.75rem; margin-top: 2rem; }
+    .comment-form h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin-bottom: .4rem; }
+    .form-group input, .form-group textarea {
+      width: 100%; background: rgba(255,255,255,.04); border: 1px solid var(--border);
+      border-radius: 10px; padding: .75rem 1rem; font-size: .9rem; color: var(--text);
+      font-family: var(--font-sans); outline: none; transition: border-color .3s, box-shadow .3s;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,92,252,.12); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .btn-submit { display: inline-flex; align-items: center; gap: .5rem; padding: .8rem 1.8rem;
+      border-radius: 100px; font-size: .875rem; font-weight: 600; border: none; cursor: pointer;
+      background: var(--accent); color: #fff; font-family: var(--font-sans);
+      box-shadow: 0 0 20px var(--accent-glow); transition: all .3s; }
+    .btn-submit:hover { background: var(--accent-2); transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: .6; cursor: default; transform: none; }
+    .form-msg { margin-top: .75rem; font-size: .85rem; }
+    .form-msg.ok  { color: #22c55e; }
+    .form-msg.err { color: #ef4444; }
+
+    /* FOOTER */
+    .footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center;
+      font-size: .8rem; color: var(--text-dim); }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="/" class="nav-logo">DB<span>.</span></a>
+  <a href="/" class="nav-back">← Back to Home</a>
+</nav>
+
+<div id="loading">
+  <div class="spinner"></div>
+  Loading post...
+</div>
+
+<div id="notFound">
+  <h2>Post not found</h2>
+  <a href="/" style="color:var(--accent-2);font-size:.9rem">← Return Home</a>
+</div>
+
+<article class="page" id="postPage" style="display:none">
+  <div id="postTag" class="post-tag"></div>
+  <h1 class="post-title" id="postTitle"></h1>
+  <div class="post-meta">
+    <div class="post-author">
+      <div class="author-dot">DB</div>
+      <span>Darpan Bhattarai</span>
+    </div>
+    <span id="postDate"></span>
+  </div>
+
+  <div class="post-content" id="postContent"></div>
+
+  <!-- COMMENTS -->
+  <section class="comments-section">
+    <h2 class="comments-title">Comments <span id="commentCount" style="color:var(--text-dim);font-size:1rem"></span></h2>
+    <div id="commentsList"></div>
+
+    <div class="comment-form">
+      <h3>Leave a Comment</h3>
+      <div class="form-group">
+        <label>Your Name *</label>
+        <input type="text" id="cName" placeholder="John Doe" maxlength="80" />
+      </div>
+      <div class="form-group">
+        <label>Message *</label>
+        <textarea id="cMessage" placeholder="Share your thoughts..." maxlength="1000"></textarea>
+      </div>
+      <button class="btn-submit" id="submitBtn" onclick="submitComment()">Post Comment</button>
+      <div class="form-msg" id="formMsg"></div>
+    </div>
+  </section>
+</article>
+
+<footer class="footer">© 2026 Darpan Bhattarai</footer>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const postId = params.get('id');
+
+  async function loadPost() {
+    if (!postId) { showNotFound(); return; }
+    try {
+      const data = await fetch(`/api/posts/${postId}`).then(r => r.json());
+      if (data.error) { showNotFound(); return; }
+      renderPost(data);
+    } catch { showNotFound(); }
+  }
+
+  function showNotFound() {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('notFound').style.display = 'block';
+  }
+
+  function renderPost(post) {
+    document.title = post.title + ' — Darpan Bhattarai';
+    document.querySelector('meta[name=description]').content = post.excerpt || post.title;
+
+    document.getElementById('postTag').textContent    = post.tag || 'Post';
+    document.getElementById('postTitle').textContent  = post.title;
+    document.getElementById('postDate').textContent   = post.date || '';
+
+    const contentEl = document.getElementById('postContent');
+    // Render content — supports HTML or plain text
+    if (post.content && post.content.trim().startsWith('<')) {
+      contentEl.innerHTML = post.content;
+    } else if (post.content) {
+      // Convert plain text paragraphs to HTML
+      contentEl.innerHTML = post.content.split('\n\n')
+        .map(p => p.trim() ? `<p>${p.replace(/\n/g,'<br/>')}</p>` : '')
+        .join('');
+    } else {
+      contentEl.innerHTML = '<p class="post-empty">No content yet.</p>';
+    }
+
+    renderComments(post.comments || []);
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('postPage').style.display = 'block';
+  }
+
+  function renderComments(comments) {
+    const list = document.getElementById('commentsList');
+    const count = document.getElementById('commentCount');
+    count.textContent = comments.length > 0 ? `(${comments.length})` : '';
+
+    if (!comments.length) {
+      list.innerHTML = '<p class="no-comments">No comments yet. Be the first to share your thoughts!</p>';
+      return;
+    }
+    list.innerHTML = comments.map(c => `
+      <div class="comment">
+        <div class="comment-header">
+          <div class="comment-avatar">${c.name.charAt(0).toUpperCase()}</div>
+          <span class="comment-name">${escHtml(c.name)}</span>
+          <span class="comment-date">${fmtDate(c.created_at)}</span>
+        </div>
+        <div class="comment-body">${escHtml(c.message)}</div>
+      </div>`).join('');
+  }
+
+  async function submitComment() {
+    const name    = document.getElementById('cName').value.trim();
+    const message = document.getElementById('cMessage').value.trim();
+    const msg     = document.getElementById('formMsg');
+    const btn     = document.getElementById('submitBtn');
+
+    if (!name || !message) {
+      msg.className = 'form-msg err';
+      msg.textContent = 'Please fill in your name and message.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    try {
+      const r = await fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ post_id: postId, name, message })
+      }).then(r => r.json());
+
+      if (r.success) {
+        msg.className = 'form-msg ok';
+        msg.textContent = '✓ ' + r.message;
+        document.getElementById('cName').value = '';
+        document.getElementById('cMessage').value = '';
+        btn.textContent = 'Post Comment';
+        btn.disabled = false;
+      } else {
+        msg.className = 'form-msg err';
+        msg.textContent = r.error || 'Something went wrong.';
+        btn.textContent = 'Post Comment';
+        btn.disabled = false;
+      }
+    } catch {
+      msg.className = 'form-msg err';
+      msg.textContent = 'Failed to submit. Is the server running?';
+      btn.textContent = 'Post Comment';
+      btn.disabled = false;
+    }
+  }
+
+  function escHtml(str) {
+    const d = document.createElement('div');
+    d.appendChild(document.createTextNode(str));
+    return d.innerHTML;
+  }
+
+  function fmtDate(str) {
+    return new Date(str).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  loadPost();
+</script>
+</body>
+</html>
