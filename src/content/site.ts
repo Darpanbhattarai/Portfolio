@@ -19,7 +19,7 @@ export const site = {
   github: "https://github.com/Darpanbhattarai",
 };
 
-/** Public address, used for SEO and share images. Vercel fills in the fallback. */
+/** Public address, used for SEO and share images. Set NEXT_PUBLIC_SITE_URL as a build variable. */
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL

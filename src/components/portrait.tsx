@@ -42,8 +42,6 @@ export function Portrait() {
           alt="Darpan Bhattarai smiling, wearing sunglasses, a black blazer and an open-collared white shirt"
           preload
           fetchPriority="high"
-          quality={85}
-          sizes="(min-width: 1024px) 60vw, 90vw"
           className="intro-fade h-[118%] w-auto max-w-none object-contain object-top lg:h-full"
         />
       </motion.div>

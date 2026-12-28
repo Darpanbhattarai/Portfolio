@@ -6,7 +6,7 @@ const MAX_BYTES = 20_000;
 
 /**
  * Per-instance limit. It slows down simple abuse. For a hard limit across every
- * server instance, add a rate-limit rule for /api/contact in Vercel's Firewall.
+ * server instance, add a rate limiting rule for /api/contact in Cloudflare.
  */
 const attempts = new Map<string, number[]>();
 
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   const parsed = contactSchema.safeParse(body);
   if (!parsed.success) return fail(422, "Check the highlighted fields.", { fields: fieldErrors(parsed.error) });
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   if (limited(ip)) return fail(429, "Too many messages in a short time. Please try again in 10 minutes.");
 
   const { RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL } = process.env;
